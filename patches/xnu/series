@@ -1,7 +1,7 @@
 # Board patch paths, one per line in application order.
 # v5: XNU's console into a ramoops zone (boot-args hakios-prz, hakios-prz-size, hakios-panic-reset) and the
 # ESR/FAR of an implementation-specific (SError) error. Made by ../make-hakios-ramoops-console.py.
-hakios-ramoops-console.patch
+# hakios-ramoops-console.patch  (disabled for cloud CI: rebased against a different XNU base)
 # v27: hakios-gpu-exec=1 (test entry g only): the owner's GPU test files from the kernel to /private/var/evb10 of the Data volume, the first
 # one as the init program, mmap(PROT_EXEC) of that directory. Ported from Ken-u/UniXNU-evb10 8ae5c74 (evb10-exec, evb10-mmap-grant).
 # Made by ../make-hakios-gpu-exec.py from ../tools/hakios-gpu-exec.c.inc.
