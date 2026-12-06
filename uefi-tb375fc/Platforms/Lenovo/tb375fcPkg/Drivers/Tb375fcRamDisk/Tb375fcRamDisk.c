@@ -301,95 +301,19 @@ Tb375fcRamDiskEntry (
   IN EFI_SYSTEM_TABLE  *SystemTable
   )
 {
-  EFI_STATUS            Status;
-  EFI_MEMORY_DESCRIPTOR *Map;
-  UINTN                 MapSize;
-  UINTN                 MapKey;
-  UINTN                 DescriptorSize;
-  UINT32                DescriptorVersion;
-  UINTN                 Index;
-  UINT64                Size;
-
-  /* Fast path: the window the board config and the vendor boot image name. */
-  if (IsPayloadFat ((UINTN)TB375FC_RAMDISK_BASE, &Size)) {
-    return Publish (TB375FC_RAMDISK_BASE, Size);
-  }
-
-  DEBUG ((DEBUG_ERROR, "TB375FC: no FAT volume at 0x%lx, scanning mapped RAM\n", TB375FC_RAMDISK_BASE));
+  UINT64  Size;
 
   /*
-    Scan only what the page tables actually map. A blind 0x40000000..0x80000000
-    sweep takes a translation fault at 0x487C7FFC on this board (measured
-    2026-12-07), which ends in an ASSERT dump instead of a menu.
+    The payload only ever appears in the window the board config and the vendor
+    boot image name. Scanning mapped RAM for it was tried on 2026-12-07 and the
+    sweep takes a translation fault at 0x487C7FFC even after filtering the UEFI
+    memory map, so it is gone: if the volume is not here, the bootloader did not
+    load the boot ramdisk and the image header has to change instead.
   */
-  MapSize = 0;
-  Map     = NULL;
-  Status  = gBS->GetMemoryMap (&MapSize, Map, &MapKey, &DescriptorSize, &DescriptorVersion);
-  if (Status != EFI_BUFFER_TOO_SMALL) {
+  if (!IsPayloadFat ((UINTN)TB375FC_RAMDISK_BASE, &Size)) {
+    DEBUG ((DEBUG_ERROR, "TB375FC: no payload FAT volume at 0x%lx\n", TB375FC_RAMDISK_BASE));
     return EFI_NOT_FOUND;
   }
 
-  MapSize += 8 * DescriptorSize;
-  Map      = AllocatePool (MapSize);
-  if (Map == NULL) {
-    return EFI_OUT_OF_RESOURCES;
-  }
-
-  Status = gBS->GetMemoryMap (&MapSize, Map, &MapKey, &DescriptorSize, &DescriptorVersion);
-  if (EFI_ERROR (Status)) {
-    FreePool (Map);
-    return Status;
-  }
-
-  for (Index = 0; Index < MapSize / DescriptorSize; Index++) {
-    EFI_MEMORY_DESCRIPTOR  *Descriptor;
-    UINT64                 Start;
-    UINT64                 End;
-    UINT64                 Address;
-
-    Descriptor = (EFI_MEMORY_DESCRIPTOR *)((UINT8 *)Map + Index * DescriptorSize);
-    if (Descriptor->NumberOfPages == 0) {
-      continue;
-    }
-
-    switch (Descriptor->Type) {
-      case EfiConventionalMemory:
-      case EfiLoaderCode:
-      case EfiLoaderData:
-      case EfiBootServicesCode:
-      case EfiBootServicesData:
-      case EfiRuntimeServicesCode:
-      case EfiRuntimeServicesData:
-      case EfiReservedMemoryType:
-      case EfiACPIReclaimMemory:
-      case EfiACPIMemoryNVS:
-        break;
-      default:
-        /* MMIO and PAL code must not be read as RAM. */
-        continue;
-    }
-
-    Start = Descriptor->PhysicalStart;
-    End   = Start + (Descriptor->NumberOfPages << 12);
-    if (Start >= 0x100000000ULL) {
-      /* The payload is delivered in the low 4 GiB window. */
-      continue;
-    }
-
-    if (End > 0x100000000ULL) {
-      End = 0x100000000ULL;
-    }
-
-    Start = (Start + TB375FC_BLOCK_SIZE - 1) & ~(UINT64)(TB375FC_BLOCK_SIZE - 1);
-    for (Address = Start; Address + TB375FC_BLOCK_SIZE <= End; Address += TB375FC_BLOCK_SIZE) {
-      if (IsPayloadFat ((UINTN)Address, &Size)) {
-        FreePool (Map);
-        return Publish (Address, Size);
-      }
-    }
-  }
-
-  FreePool (Map);
-  DEBUG ((DEBUG_ERROR, "TB375FC: no payload FAT volume in mapped RAM\n"));
-  return EFI_NOT_FOUND;
+  return Publish (TB375FC_RAMDISK_BASE, Size);
 }
