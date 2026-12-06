@@ -28,3 +28,5 @@ hakios-bindfs-uuid.patch
 # v114: /private/var/ngpu/usrsbin over /usr/sbin (hosl bit 1, hosl=3 = both unions): bluetoothd with the two VM-mode patches, rebuilt
 # at boot from the sealed one + the addon delta (btdelta/bluetoothd.hkdelta); hosl becomes a bit mask. After hakios-usrbin-union.patch.
 hakios-usrsbin-union.patch
+# CI-only weak stubs for symbols of the device patches that do not apply to vanilla xnu-10063.141.1.
+hakios-ci-stubs.patch
