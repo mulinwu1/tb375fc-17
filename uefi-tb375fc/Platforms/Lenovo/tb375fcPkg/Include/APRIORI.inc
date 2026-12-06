@@ -11,11 +11,13 @@ APRIORI DXE {
   INF ArmPkg/Drivers/TimerDxe/TimerDxe.inf
 
   #
-  # The initrd block device must exist before PartitionDxe and Fat start:
-  # UniXNURamDiskDxe publishes EFI_BLOCK_IO_PROTOCOL for the payload volume
-  # that the bootloader handed over in /chosen/linux,initrd-start.
+  # The payload block device must exist before PartitionDxe and Fat start.
+  # Tb375fcRamDisk publishes the fixed boot-image ramdisk window
+  # (0x66F00000, 62 MiB): the SEC entry-argument HOB that UniXNURamDiskDxe
+  # needs is never built on MT6897, and APRIORI ordering puts this slot ahead
+  # of every ordinary DXE driver, so the publisher has to be ours.
   #
-  INF UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.inf
+  INF tb375fcPkg/Drivers/Tb375fcRamDisk/Tb375fcRamDisk.inf
 
   INF MdeModulePkg/Universal/Disk/DiskIoDxe/DiskIoDxe.inf
   INF MdeModulePkg/Universal/Disk/PartitionDxe/PartitionDxe.inf
