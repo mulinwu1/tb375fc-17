@@ -39,7 +39,7 @@ patch_series = ["arch:patches/xnu/series", "soc:patches/xnu/series", "os:patches
 # the board's UFS driver (package/Mt6897Ufs, the ShengUfs port) into the CONFIG_XNU_NATIVE_UFS archive slot, last.
 archives = ["build-corecrypto-14.py", "build-corecrypto-14.py --namespace", "component:ArmDTPlatform", "component:ArmCpu",
             "component:SoftwareAES", "build-software-aes-bindings.py", "build-mockfs-fixture.py", "build-libpthread-kernel.py",
-            "component:RamBlock", "component:AppleKeyStoreState"]
+            "component:RamBlock", "component:AppleKeyStoreState", "build-tb375fc-legacy-display.py"]
 # v19: as UniXNU-sirius ac0c900 [kernel] archives: "component:AppleKeyStoreState" (a -Werror build of the keystore service; the framework
 # needs an archive entry for every selected component; not linked) and the late display archive build/native-legacy-display/
 # libNativeLegacyDisplay.late.a (scripts/build-tb375fc-legacy-display.py), which build-xnu-4k-baseline.sh force-loads for
