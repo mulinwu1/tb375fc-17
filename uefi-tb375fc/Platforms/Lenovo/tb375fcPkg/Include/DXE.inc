@@ -27,16 +27,14 @@
 
   #
   # Block stack for the UniXNU payload volume:
-  #   UniXNURamDiskDxe -> DiskIoDxe -> PartitionDxe -> Fat -> SimpleFileSystem
-  # Every module in this chain is required by docs/zh/porting/uefi-firmware.md
-  # ("必需的集成") for a payload that is read from the handed-over initrd.
+  #   Tb375fcRamDisk -> DiskIoDxe -> PartitionDxe -> Fat -> SimpleFileSystem
   #
-  # Tb375fcFdtHob first: the Silicium SEC entry drops the x0 device-tree
-  # pointer, so the entry-argument HOB UniXNURamDiskDxe reads has to be
-  # rebuilt from LK's tags window before that driver is dispatched.
+  # Tb375fcRamDisk publishes the fixed boot-image ramdisk window (0x66F00000,
+  # 62 MiB) itself: the SEC entry-argument HOB that UniXNURamDiskDxe depends on
+  # is never built on MT6897 (Sec/AArch64/ModuleEntryPoint.S overwrites x0), and
+  # an HOB rebuilt later cannot help because UniXNURamDiskDxe is an APRIORI
+  # module that runs before every ordinary DXE driver.
   #
-  INF tb375fcPkg/Drivers/Tb375fcFdtHob/Tb375fcFdtHob.inf
-  INF UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.inf
   INF tb375fcPkg/Drivers/Tb375fcRamDisk/Tb375fcRamDisk.inf
   INF MdeModulePkg/Universal/Disk/DiskIoDxe/DiskIoDxe.inf
   INF MdeModulePkg/Universal/Disk/PartitionDxe/PartitionDxe.inf
