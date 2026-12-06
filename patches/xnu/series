@@ -1,7 +1,7 @@
 # Board patch paths, one per line in application order.
 # v5: XNU's console into a ramoops zone (boot-args hakios-prz, hakios-prz-size, hakios-panic-reset) and the
 # ESR/FAR of an implementation-specific (SError) error. Made by ../make-hakios-ramoops-console.py.
-# hakios-ramoops-console.patch  (rebase pending)
+hakios-ramoops-console.patch
 # v27: hakios-gpu-exec=1 (test entry g only): the owner's GPU test files from the kernel to /private/var/evb10 of the Data volume, the first
 # one as the init program, mmap(PROT_EXEC) of that directory. Ported from Ken-u/UniXNU-evb10 8ae5c74 (evb10-exec, evb10-mmap-grant).
 # Made by ../make-hakios-gpu-exec.py from ../tools/hakios-gpu-exec.c.inc.
@@ -28,5 +28,3 @@ hakios-bindfs-uuid.patch
 # v114: /private/var/ngpu/usrsbin over /usr/sbin (hosl bit 1, hosl=3 = both unions): bluetoothd with the two VM-mode patches, rebuilt
 # at boot from the sealed one + the addon delta (btdelta/bluetoothd.hkdelta); hosl becomes a bit mask. After hakios-usrbin-union.patch.
 hakios-usrsbin-union.patch
-# CI-only weak stubs for symbols of the device patches that do not apply to vanilla xnu-10063.141.1.
-hakios-ci-stubs.patch
