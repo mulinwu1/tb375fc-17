@@ -68,7 +68,10 @@ DEVICE_MODEL = "TB375FC"
 volume = "TB375FC"
 # Measured in stage 2: the files take < 40 MiB; 64 MiB leaves room and is the size that still fits
 # the LK "Boot Ramdisk" reservation of our UEFI memory map (0x66f00000 + 0x4000000).
-size_mib = 64
+# ci(tb375fc): the boot_a partition is exactly 64 MiB (67,108,864 B, dd of /dev/block/by-name/boot_a),
+# and the image also carries the header + gzip(shim+FD) + DTB, so a 64 MiB payload makes boot.img
+# 67,727,360 B and fastboot refuses it. 62 MiB keeps the payload at 65,630,208 B total.
+size_mib = 62
 # v100: the 963f0e64 plug-in (11.1 MB addon) brings the files to 61.7 MiB (96 % of the volume); the FAT of 7 files needs far less than 2 %.
 fill_ratio = 0.98
 loader = "firmware"
