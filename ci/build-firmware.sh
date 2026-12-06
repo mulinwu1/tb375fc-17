@@ -21,4 +21,10 @@ dtc -I dts -O dtb -i "$DEVICE_DIR/soc/mt6897/dts" -o "$MU/Resources/DTBs/tb375fc
 echo "== EDK II build"
 ./unixnu build firmware --uefi "$MU" --edk2 "$EDK2" --skip-preflight
 FD="$MU/Build/tb375fcPkg/DEBUG_CLANGPDB/FV/SILICIUM_UEFI.fd"
-if [ -f "$FD" ]; then ls -l "$FD"; sha256sum "$FD"; else echo "FD not found at $FD"; ls -R "$MU/Build" | head -50; exit 1; fi
+if [ ! -f "$FD" ]; then echo "FD not found at $FD"; ls -R "$MU/Build" | head -50; exit 1; fi
+ls -l "$FD"; sha256sum "$FD"
+echo "== BootShim + board DTB + boot.img (Plan A: FD as the gzip kernel, zero ramdisk)"
+cp -a "$DEVICE_DIR/uefi-tb375fc/BootShim/BootShim.S" "$MU/BootShim/BootShim.S"
+dtc -I dts -O dtb -i "$DEVICE_DIR/soc/mt6897/dts" -o "$RUNNER_TEMP/tb375fc-board.dtb" "$DEVICE_DIR/dts/tb375fc.dts"
+./unixnu bootimg --uefi "$MU" --dtb "$RUNNER_TEMP/tb375fc-board.dtb"
+find "$PWD/out" -name 'boot*.img' -newer "$FD" -print -exec ls -l {} \; -exec sha256sum {} \;
