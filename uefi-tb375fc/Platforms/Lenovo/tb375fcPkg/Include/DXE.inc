@@ -37,6 +37,7 @@
   #
   INF tb375fcPkg/Drivers/Tb375fcFdtHob/Tb375fcFdtHob.inf
   INF UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.inf
+  INF tb375fcPkg/Drivers/Tb375fcRamDisk/Tb375fcRamDisk.inf
   INF MdeModulePkg/Universal/Disk/DiskIoDxe/DiskIoDxe.inf
   INF MdeModulePkg/Universal/Disk/PartitionDxe/PartitionDxe.inf
   INF FatPkg/EnhancedFatDxe/Fat.inf
