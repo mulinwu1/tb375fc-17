@@ -77,6 +77,10 @@ fill_ratio = 0.98
 loader = "firmware"
 title = "UniXNU (TB375FC, RAM root)"
 timeout = 5
+# Boards without a UART use Tools -> Advanced Logger, which streams the firmware
+# log ring as QR frames (docs/zh/porting/log-capture.md#qr-logs). The panel
+# console erases itself once it scrolls past the last text row.
+tools = true
 # v27: the trust bundles `unixnu build payload --trust-cache` accepts (the array replaces the profile's). 7416ca4f... = the IPSW bundle
 # (/root/stage2/rootfs-out/ipsw-trust.bundle, every payload up to v26); 670f671b... = gpu-owner-trust.bundle = that bundle's two modules
 # byte for byte + one owner module with the cdhashes of gpu-test 66a6c70d... and libtiny.dylib 6a6adc60... (scripts/build-gpu-test.sh,
