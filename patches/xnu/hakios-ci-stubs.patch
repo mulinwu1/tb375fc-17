@@ -1,0 +1,50 @@
+diff --git a/osfmk/kern/startup.c b/osfmk/kern/startup.c
+--- a/osfmk/kern/startup.c
++++ b/osfmk/kern/startup.c
+@@ -1018,3 +1018,45 @@ scale_setup(void)
+ 
+ 	bsd_scale_setup(scale);
+ }
++
++
++/*
++ * CI-ONLY weak stubs for the TB375FC bootstrap kernel build.
++ *
++ * The device's diagnostic patch series (hakios-ramoops-console, hakios-sched-ui,
++ * hakios-staged-apps, hakios-file-dump, hakios-usrbin-union, hakios-usrsbin-union,
++ * hakios-gpu-exec) is written against the author's local XNU tree and does not apply
++ * to vanilla xnu-10063.141.1. The driver archives still reference these symbols, so
++ * this block keeps the link closed. Every definition is weak: if a real patch is
++ * rebased and applied, its strong definition wins. Behaviour is inert (zeros/logs off),
++ * so this kernel must never be flashed as a working image.
++ */
++#if defined(__arm64__)
++__attribute__((weak)) uint32_t hakios_screen_owner(void) { return 0; }
++__attribute__((weak)) void hakios_request_stop(const char *reason) { (void)reason; }
++__attribute__((weak)) void hakios_bp_stage(const char *s) { (void)s; }
++__attribute__((weak)) void hakios_screen_yield(void) { }
++__attribute__((weak)) int hakios_dump_file_lines(const char *tag, const char *path,
++    const char *const *keys, unsigned nkeys, unsigned max_lines)
++{ (void)tag; (void)path; (void)keys; (void)nkeys; (void)max_lines; return 0; }
++__attribute__((weak)) int hakios_irq_ring_get(unsigned cpu, unsigned idx,
++    uint64_t *age_us, uint64_t *pc)
++{ (void)cpu; (void)idx; (void)age_us; (void)pc; return 0; }
++__attribute__((weak)) uint32_t hakios_texp_count[8];
++__attribute__((weak)) uint32_t hakios_texp_delay[8];
++__attribute__((weak)) volatile int hakios_staged_union_stage;
++__attribute__((weak)) volatile int hakios_staged_union_status;
++__attribute__((weak)) volatile int hakios_ls_drop_status;
++__attribute__((weak)) volatile int hakios_ls_drop_errors;
++__attribute__((weak)) volatile int hakios_usrbin_union_stage;
++__attribute__((weak)) volatile int hakios_usrbin_union_status;
++__attribute__((weak)) volatile int hakios_usrsbin_build_stage;
++__attribute__((weak)) volatile int hakios_usrsbin_build_status;
++__attribute__((weak)) volatile int hakios_usrsbin_union_stage;
++__attribute__((weak)) volatile int hakios_usrsbin_union_status;
++__attribute__((weak)) volatile int hakios_ulog_reset_status;
++__attribute__((weak)) volatile int hakios_ulog_union_down;
++__attribute__((weak)) volatile int hakios_ulog_truncations;
++__attribute__((weak)) volatile int native_gpu_addon2_stage;
++__attribute__((weak)) volatile int native_gpu_addon2_status;
++#endif
+\ No newline at end of file
