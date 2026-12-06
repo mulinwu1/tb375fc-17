@@ -188,10 +188,13 @@ unixnu = "../UniXNU"
 
 [bootimg.image]
 # Plan A: the FD is the gzip kernel; addresses match the stock vendor_boot v4 header.
+# 2026-12-07: header_version 4 does not get the boot ramdisk loaded on this LK
+# (the payload FAT volume is nowhere in mapped RAM), so the image is written as
+# a v2 header, which carries kernel_addr / ramdisk_addr / tags_addr explicitly.
 base = 0x40000000
 kernel_offset = 0x0
 ramdisk_offset = 0x26f00000
 tags_offset = 0x07c80000
-header_version = 4
+header_version = 2
 pagesize = 4096
 cmdline = ""
