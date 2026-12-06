@@ -13,7 +13,9 @@ CONFIG_XNU_NATIVE_PAN=y
 CONFIG_XNU_CRYPTO_BOOTSTRAP="prelinked"
 CONFIG_XNU_ARMVIRT_PLATFORM=n
 # The RAM-disk root (mockfs on md0). No storage driver, no userdata/UFS root, no Data volume.
-CONFIG_XNU_SOURCE_MOCKFS=y`n# CI compile-only: gen-mali-firmware.py writes a zero-filled placeholder instead of the device Mali blob.`nCONFIG_XNU_MALI_CSFFW_DUMMY=y
+CONFIG_XNU_SOURCE_MOCKFS=y
+# CI compile-only: gen-mali-firmware.py writes a zero-filled placeholder instead of the device Mali blob.
+CONFIG_XNU_MALI_CSFFW_DUMMY=y
 # v5 (first device boot, 2026-11-29): without this, the BCM2837 machine layer maps its fixed Raspberry Pi
 # panic log address 0x3C0FC000 in PE_create_console (check_for_panic_log) and bzeroes 16 KiB there. MT6897 has
 # neither RAM nor a device at that address (DRAM starts at 0x40000000; the live tree has no node in
