@@ -344,8 +344,6 @@
   #
   UniXNUPkg/Application/UniXNU/UniXNU.inf
   UniXNUPkg/Driver/UniXNUDxe/UniXNUDxe.inf
-  tb375fcPkg/Drivers/Tb375fcFdtHob/Tb375fcFdtHob.inf
-  UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.inf
   tb375fcPkg/Drivers/Tb375fcRamDisk/Tb375fcRamDisk.inf
 
   #
