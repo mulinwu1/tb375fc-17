@@ -59,7 +59,7 @@ include_dirs = ["soc:dts"]
 config = "tb375fc"
 dsc = "Platforms/Lenovo/tb375fcPkg/tb375fc.dsc"
 fd = "Build/tb375fcPkg/{target}_CLANGPDB/FV/SILICIUM_UEFI.fd"
-packages = ["{uefi}", "{uefi}/Platforms/Lenovo", "{uefi}/Silicon/Silicium", "{uefi}/Silicon/MediaTek", "{uefi}/Common/Mu", "{uefi}/Common/Mu_OEM_Sample", "{tree}/package", "{edk2}"]
+packages = ["{uefi}", "{uefi}/Platforms/Lenovo", "{uefi}/Silicon/Silicium", "{uefi}/Silicon/MediaTek", "{uefi}/Common/Mu", "{uefi}/Common/Mu_OEM_Sample", "{tree}/package", "{tree}/drivers/DarwinBoot", "{edk2}"]
 
 [firmware.defines]
 DEVICE_MODEL = "TB375FC"
