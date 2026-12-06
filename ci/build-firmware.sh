@@ -8,7 +8,7 @@ rm -rf "$MU" "$EDK2"
 echo "== clone Mu-Silicium 964a886f"
 git clone --quiet https://github.com/Project-Silicium/Mu-Silicium.git "$MU"
 git -C "$MU" checkout --quiet 964a886f3d1ad3f35137435b11287c8d6827437b
-git -C "$MU" submodule update --init --depth 1 Common/Mu Silicium-ACPI Binaries
+git -C "$MU" submodule update --init --depth 1 Common/Mu Common/Mu_OEM_Sample Silicium-ACPI Binaries
 echo "== clone Mu_Basecore 7e2a44a (release/202511)"
 git clone --quiet --filter=blob:none https://github.com/microsoft/mu_basecore.git "$EDK2"
 git -C "$EDK2" checkout --quiet 7e2a44a7129856365a8d71eff83de38877b47e66
