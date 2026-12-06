@@ -51,6 +51,6 @@ CONFIG_XNU_DT_PANIC_REGION=y
 # v19 (notes/ui/v19-build.md): the GOP display (GopFramebuffer NativeLegacyDisplay) from the late archive of
 # scripts/build-tb375fc-legacy-display.py; bsd_init / IOBSD call native_legacy_display_probe / _late_probe
 # (UniXNU offline-component-load-probes.patch, offline-legacy-start.patch). Acts only with offline-legacy-register=1.
-CONFIG_XNU_NATIVE_LEGACY_DISPLAY=y
+# ci(ram-disk): legacy display needs the Mali firmware blob (local path in gen-mali-firmware.py); disabled for the first kernel build
 
 # ci(ram-disk): storage/owner-root gates disabled for the bootstrap kernel build; see board.toml [userdata] removal.
