@@ -11,7 +11,7 @@ git reset --hard "$BASE"
 SRC="$RUNNER_TEMP/otti-framework"
 rm -rf "$SRC"
 git clone --filter=blob:none --sparse --depth 1 https://github.com/otti83/hackiOS-TB375FC-pub.git "$SRC"
-git -C "$SRC" sparse-checkout set src/UniXNU-hakios/patches src/UniXNU-hakios/uncommitted.diff
+git -C "$SRC" sparse-checkout set src/UniXNU-hakios
 n=0
 for p in "$SRC"/src/UniXNU-hakios/patches/*.patch; do
   if ! git am --3way --no-gpg-sign "$p" >/dev/null 2>&1; then
