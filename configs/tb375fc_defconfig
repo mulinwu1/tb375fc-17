@@ -13,7 +13,7 @@ CONFIG_XNU_NATIVE_PAN=y
 CONFIG_XNU_CRYPTO_BOOTSTRAP="prelinked"
 CONFIG_XNU_ARMVIRT_PLATFORM=n
 # The RAM-disk root (mockfs on md0). No storage driver, no userdata/UFS root, no Data volume.
-CONFIG_XNU_SOURCE_MOCKFS=y
+CONFIG_XNU_SOURCE_MOCKFS=y`n# CI compile-only: gen-mali-firmware.py writes a zero-filled placeholder instead of the device Mali blob.`nCONFIG_XNU_MALI_CSFFW_DUMMY=y
 # v5 (first device boot, 2026-11-29): without this, the BCM2837 machine layer maps its fixed Raspberry Pi
 # panic log address 0x3C0FC000 in PE_create_console (check_for_panic_log) and bzeroes 16 KiB there. MT6897 has
 # neither RAM nor a device at that address (DRAM starts at 0x40000000; the live tree has no node in
@@ -51,6 +51,6 @@ CONFIG_XNU_DT_PANIC_REGION=y
 # v19 (notes/ui/v19-build.md): the GOP display (GopFramebuffer NativeLegacyDisplay) from the late archive of
 # scripts/build-tb375fc-legacy-display.py; bsd_init / IOBSD call native_legacy_display_probe / _late_probe
 # (UniXNU offline-component-load-probes.patch, offline-legacy-start.patch). Acts only with offline-legacy-register=1.
-# ci(ram-disk): legacy display needs the Mali firmware blob (local path in gen-mali-firmware.py); disabled for the first kernel build
+CONFIG_XNU_NATIVE_LEGACY_DISPLAY=y
 
 # ci(ram-disk): storage/owner-root gates disabled for the bootstrap kernel build; see board.toml [userdata] removal.
