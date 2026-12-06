@@ -328,6 +328,11 @@
   MdeModulePkg/Universal/SerialDxe/SerialDxe.inf
 
   #
+  # TB375FC: clear LK's OVL per-pixel alpha and overlay layer before the menu draws
+  #
+  tb375fcPkg/Drivers/Tb375fcDisplayFix/Tb375fcDisplayFix.inf
+
+  #
   # Keypad (KPD -> Simple Text Input)
   #
   SiliciumPkg/Drivers/KeypadDeviceDxe/KeypadDeviceDxe.inf
