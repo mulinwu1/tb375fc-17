@@ -17,6 +17,7 @@ echo "== overlay the TB375FC platform package"
 cp -a "$DEVICE_DIR/uefi-tb375fc/Platforms/." "$MU/Platforms/"
 cp -a "$DEVICE_DIR/uefi-tb375fc/Silicon/." "$MU/Silicon/"
 cp -a "$DEVICE_DIR/uefi-tb375fc/Resources/." "$MU/Resources/"
+dtc -I dts -O dtb -o "$MU/Resources/DTBs/tb375fc.dtb" "$MU/Resources/DTBs/dts/tb375fc.dts"
 echo "== EDK II build"
 ./unixnu build firmware --uefi "$MU" --edk2 "$EDK2" --skip-preflight
 FD="$MU/Build/tb375fcPkg/DEBUG_CLANGPDB/FV/SILICIUM_UEFI.fd"
