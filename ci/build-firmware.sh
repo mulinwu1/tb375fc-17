@@ -12,7 +12,7 @@ git -C "$MU" submodule update --init --depth 1 Common/Mu Common/Mu_OEM_Sample Si
 echo "== clone Mu_Basecore 7e2a44a (release/202511)"
 git clone --quiet --filter=blob:none https://github.com/microsoft/mu_basecore.git "$EDK2"
 git -C "$EDK2" checkout --quiet 7e2a44a7129856365a8d71eff83de38877b47e66
-git -C "$EDK2" submodule update --init --depth 1 BaseTools/Source/C/BrotliCompress/brotli MdeModulePkg/Library/BrotliCustomDecompressLib/brotli MdePkg/Library/BaseFdtLib/libfdt MdePkg/Library/MipiSysTLib/mipisyst
+git -C "$EDK2" submodule update --init --depth 1 BaseTools/Source/C/BrotliCompress/brotli MdeModulePkg/Library/BrotliCustomDecompressLib/brotli MdePkg/Library/BaseFdtLib/libfdt MdePkg/Library/MipiSysTLib/mipisyst SecurityPkg/DeviceSecurity/SpdmLib/libspdm
 echo "== overlay the TB375FC platform package"
 cp -a "$DEVICE_DIR/uefi-tb375fc/Platforms/." "$MU/Platforms/"
 cp -a "$DEVICE_DIR/uefi-tb375fc/Silicon/." "$MU/Silicon/"
