@@ -241,7 +241,7 @@
   # only thing on screen, which is what a boot menu has to be. Restore
   # 0x8007EE0F once the port is stable and a serial channel exists.
   #
-  gEfiMdePkgTokenSpaceGuid.PcdDebugPrintErrorLevel|0x80000046
+  gEfiMdePkgTokenSpaceGuid.PcdDebugPrintErrorLevel|0x80000002
 
   #
   # UniXNU: the model name is part of the file name the Tools menu exports.
@@ -275,17 +275,6 @@
   # Keypad Device (the only input this firmware has for the menu)
   #
   KeypadDeviceLib|tb375fcPkg/Library/KeypadDeviceLib/KeypadDeviceLib.inf
-
-  #
-  # UART0 (0x11001000, MT6577-compatible 8250, 32-bit register stride). The
-  # bootloader owns the line settings; this library only polls LSR and writes
-  # THR. It replaces SiliciumPkg's FrameBufferSerialPortLib, so DEBUG and the
-  # Advanced Logger hardware port go to the serial line instead of the panel.
-  # Measured on the unit: serial@11001000 (ttyS0), the user's Linux boots with
-  # console=ttyS0,921600n8. PcdDebugPrintErrorLevel carries INFO so the
-  # bring-up lines reach the line.
-  #
-  SerialPortLib|tb375fcPkg/Library/MtkSerialPortLib/MtkSerialPortLib.inf
 
   #
   # BDS: start the UniXNU application directly.
