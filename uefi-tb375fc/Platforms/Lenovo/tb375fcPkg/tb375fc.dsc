@@ -241,7 +241,7 @@
   # only thing on screen, which is what a boot menu has to be. Restore
   # 0x8007EE0F once the port is stable and a serial channel exists.
   #
-  gEfiMdePkgTokenSpaceGuid.PcdDebugPrintErrorLevel|0x00000000
+  gEfiMdePkgTokenSpaceGuid.PcdDebugPrintErrorLevel|0x80000002
 
   #
   # UniXNU: the model name is part of the file name the Tools menu exports.
