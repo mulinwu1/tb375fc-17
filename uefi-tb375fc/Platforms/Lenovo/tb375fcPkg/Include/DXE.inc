@@ -31,6 +31,11 @@
   # Every module in this chain is required by docs/zh/porting/uefi-firmware.md
   # ("必需的集成") for a payload that is read from the handed-over initrd.
   #
+  # Tb375fcFdtHob first: the Silicium SEC entry drops the x0 device-tree
+  # pointer, so the entry-argument HOB UniXNURamDiskDxe reads has to be
+  # rebuilt from LK's tags window before that driver is dispatched.
+  #
+  INF tb375fcPkg/Drivers/Tb375fcFdtHob/Tb375fcFdtHob.inf
   INF UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.inf
   INF MdeModulePkg/Universal/Disk/DiskIoDxe/DiskIoDxe.inf
   INF MdeModulePkg/Universal/Disk/PartitionDxe/PartitionDxe.inf
