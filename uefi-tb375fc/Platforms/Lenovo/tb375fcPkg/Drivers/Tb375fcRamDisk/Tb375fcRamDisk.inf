@@ -22,6 +22,10 @@
 [Packages]
   MdePkg/MdePkg.dec
 
+[Protocols]
+  gEfiBlockIoProtocolGuid
+  gEfiDevicePathProtocolGuid
+
 [LibraryClasses]
   BaseLib
   BaseMemoryLib
