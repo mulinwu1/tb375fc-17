@@ -149,15 +149,17 @@ Tb375fcRamDiskEntry (
   mMedia.LastBlock        = TB375FC_PAYLOAD_BYTES / TB375FC_BLOCK_SIZE - 1;
 
   Vendor = (VENDOR_DEVICE_PATH *)mRawDevicePath;
-  Vendor->Header.Type    = HARDWARE_DEVICE_PATH;
-  Vendor->Header.SubType = HW_VENDOR_DP;
-  Vendor->Header.Length  = sizeof (VENDOR_DEVICE_PATH);
+  Vendor->Header.Type      = HARDWARE_DEVICE_PATH;
+  Vendor->Header.SubType   = HW_VENDOR_DP;
+  Vendor->Header.Length[0] = (UINT8)sizeof (VENDOR_DEVICE_PATH);
+  Vendor->Header.Length[1] = 0;
   CopyGuid (&Vendor->Guid, &gEfiCallerIdGuid);
 
   End = (EFI_DEVICE_PATH_PROTOCOL *)(mRawDevicePath + sizeof (VENDOR_DEVICE_PATH));
-  End->Type    = END_DEVICE_PATH_TYPE;
-  End->SubType = END_ENTIRE_DEVICE_PATH_SUBTYPE;
-  End->Length  = sizeof (EFI_DEVICE_PATH_PROTOCOL);
+  End->Type      = END_DEVICE_PATH_TYPE;
+  End->SubType   = END_ENTIRE_DEVICE_PATH_SUBTYPE;
+  End->Length[0] = (UINT8)sizeof (EFI_DEVICE_PATH_PROTOCOL);
+  End->Length[1] = 0;
 
   Handle = NULL;
   Status = gBS->InstallMultipleProtocolInterfaces (
