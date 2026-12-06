@@ -178,3 +178,13 @@ unixnu = "../UniXNU"
 "ipados-17.7.11-21H461" = "tb375fc_defconfig"
 
 # [userdata] removed for the RAM-disk bootstrap CI build (no storage root, no owner-root audit).
+
+[bootimg.image]
+# Plan A: the FD is the gzip kernel; addresses match the stock vendor_boot v4 header.
+base = 0x40000000
+kernel_offset = 0x0
+ramdisk_offset = 0x26f00000
+tags_offset = 0x07c80000
+header_version = 4
+pagesize = 4096
+cmdline = ""
