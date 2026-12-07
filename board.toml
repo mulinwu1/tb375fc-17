@@ -187,14 +187,19 @@ unixnu = "../UniXNU"
 # [userdata] removed for the RAM-disk bootstrap CI build (no storage root, no owner-root audit).
 
 [bootimg.image]
-# Plan A: the FD is the gzip kernel; addresses match the stock vendor_boot v4 header.
-# 2026-12-07: header_version 4 does not get the boot ramdisk loaded on this LK
-# (the payload FAT volume is nowhere in mapped RAM), so the image is written as
-# a v2 header, which carries kernel_addr / ramdisk_addr / tags_addr explicitly.
+# Plan B: the kernel field is gzip(BootShim + UEFI FD + payload FAT volume), built by
+# ci/make-bootimg-fd-payload.sh, which also writes the image; these values still document
+# what that script passes to mkbootimg.py.
+#
+# 2026-12-07: this LK does not deliver the boot ramdisk (v4 and v2 with ramdisk_addr
+# 0x66f00000 both left the payload FAT volume out of mapped RAM), so the payload now rides
+# behind the FD inside the kernel stream and Tb375fcRamDiskDxe reads it at 0x40800150.
+# The v4 header is kept as the stock one; base/offsets are ignored by header v4 and stay
+# for parity with Resources/Configs/tb375fc.toml.
 base = 0x40000000
 kernel_offset = 0x0
 ramdisk_offset = 0x26f00000
 tags_offset = 0x07c80000
-header_version = 2
+header_version = 4
 pagesize = 4096
 cmdline = ""

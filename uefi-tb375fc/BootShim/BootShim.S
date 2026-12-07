@@ -11,6 +11,11 @@
   then appends the firmware volume to it, gzips the pair, and writes the
   result as the kernel field of an Android boot v4 image.
 
+  Plan B (ci/make-bootimg-fd-payload.sh) appends the payload FAT volume after
+  the firmware volume before gzipping. The copy below still moves exactly
+  FD_SIZE bytes, so the payload is never touched: it stays at
+  FD_BASE + sizeof(shim) + FD_SIZE where Tb375fcRamDiskDxe reads it.
+
   On this board LK decompresses that kernel field to kernel_addr 0x40000000
   (the stock vendor_boot.img header, measured: kernel_addr 0x40000000,
   ramdisk_addr 0x66f00000, tags_addr 0x47c80000) and branches to its first
@@ -40,23 +45,36 @@ _Head:
   b     _Start
 
   /*
-    Staging area for the relocated copy loop: above the whole decompressed
-    image, i.e. above FD_BASE + FD_SIZE + sizeof(shim). 0x70000 of slack keeps
-    it clear of the image once the shim grows. This address is used only
-    during the hand-off, before SEC initialises the heap that later lives
-    here (see MemoryMapLib.c, "DXE Heap" starts at FD end + stack).
+    Staging area for the relocated copy loop. Plan B packs the payload FAT
+    volume directly behind the firmware volume, so the room the old formula
+    used (FD end + 0x70000) now holds payload bytes and must not be written.
+    This address sits above the payload (0x44600150) and below the LK DTB
+    reservation at 0x47c80000, inside the region MemoryMapLib.c declares as
+    the DXE heap - which is not in use yet when the shim runs.
   */
-.equ STAGE_ADDR, FD_BASE + FD_SIZE + 0x70000
+.equ STAGE_ADDR, 0x44700000
 
 #if REQUIRES_KERNEL_HEADER == 1
   /*
     ARM64 image header. bootimg.py checks both fields:
       offset 8  == FD_BASE                 (text_offset / load address)
       offset 16 == sizeof(shim) + FD_SIZE  (image_size)
-    and requires "ARM\x64" at offset 56.
+    and requires "ARM\x64" at offset 56. ci/make-bootimg-fd-payload.sh does the
+    same check with the length of the full stream it appends the payload to.
   */
   .quad FD_BASE                     /* Text Offset                          */
+#ifdef ARM64_IMAGE_SIZE
+  /*
+    Plan B: ci/make-bootimg-fd-payload.sh passes the length of the whole
+    decompressed stream (shim + firmware volume + payload FAT volume). The
+    header then describes every byte LK writes at FD_BASE, so a loader that
+    honours image_size keeps the payload too. Without the define the header
+    stays at "shim + firmware volume", which is what Plan A images carry.
+  */
+  .quad ARM64_IMAGE_SIZE            /* Size of the decompressed stream      */
+#else
   .quad FD_SIZE + (_Payload - _Head)/* Size of shim plus firmware volume    */
+#endif
   .quad 0                           /* Flags                                */
   .quad 0                           /* Reserved                             */
   .quad 0                           /* Reserved                             */

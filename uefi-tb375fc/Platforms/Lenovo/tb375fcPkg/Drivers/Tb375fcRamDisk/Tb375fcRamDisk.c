@@ -9,21 +9,21 @@
   base before the C entry). UniXNU then falls back to its built-in menu, which
   has no payload entry, and BDS ends with "failed to find an operating system".
 
-  Two facts measured on the unit on 2026-12-06/07:
-    - publishing the fixed window 0x66F00000 + 62 MiB is not enough: the menu
-      keeps showing the built-in configuration, so that window does not hold a
-      FAT volume in this boot path;
-    - the FD cannot rely on any DTB handoff, because there is none.
+  What is published
+  -----------------
+  Plan B: the payload FAT volume is packed into the boot image kernel stream
+  behind the firmware volume (ci/make-bootimg-fd-payload.sh), so LK - which
+  decompresses that stream to 0x40000000 and never loads the boot ramdisk on
+  this board - puts it at a fixed address:
 
-  This driver therefore locates the payload by its contents: it scans DRAM for
-  a FAT boot sector (0x55AA at offset 510 with "FAT16"/"FAT32" at 54/82) whose
-  volume label is TB375FC, and publishes that sector as a read-only Block I/O
-  device. DiskIoDxe -> PartitionDxe -> Fat -> SimpleFileSystem then expose
-  \EFI\UniXNU\unixnu.toml to UniXNU.
+      0x40000000  BootShim (0x150 bytes)
+      0x40000150  firmware volume, 8 MiB
+      0x40800150  payload FAT volume, 62 MiB   <- this driver
 
-  The fixed window is tried first so a board that does load the ramdisk there
-  costs one sector read. Keep TB375FC_PAYLOAD_BYTES in step with board.toml
-  [payload] size_mib.
+  The volume is therefore not searched for: the address is a build product of
+  the shim size, the FD size and the payload size, and the packer refuses to
+  run if the shim is not the expected length. MemoryMapLib.c reserves the same
+  window so neither the UEFI stack nor the DXE heap can overwrite it.
 
   SPDX-License-Identifier: BSD-2-Clause-Patent
 **/
@@ -37,12 +37,8 @@
 #include <Protocol/BlockIo.h>
 #include <Protocol/DevicePath.h>
 
-#define TB375FC_RAMDISK_BASE   0x66F00000ULL
-#define TB375FC_PAYLOAD_BYTES  0x03E00000ULL   /* board.toml [payload] size_mib = 62 */
+#define TB375FC_RAMDISK_BASE   0x40800150ULL   /* FD_BASE + sizeof(BootShim) + FD_SIZE, Plan B */
 #define TB375FC_BLOCK_SIZE     512U
-
-#define TB375FC_SCAN_START     0x40000000ULL
-#define TB375FC_SCAN_END       0x80000000ULL
 #define TB375FC_LABEL          "TB375FC"
 
 STATIC EFI_BLOCK_IO_MEDIA  mMedia;
@@ -110,7 +106,7 @@ IsPayloadFat (
   UINTN   Index;
   BOOLEAN LabelFound;
 
-  if (((Address & (TB375FC_BLOCK_SIZE - 1)) != 0) || (Address > 0xFFFFFFFFFFULL)) {
+  if ((Address == 0) || (Address > 0xFFFFFFFFFFULL)) {
     return FALSE;
   }
 

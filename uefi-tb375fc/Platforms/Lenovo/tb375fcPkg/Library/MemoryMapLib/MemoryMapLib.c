@@ -21,9 +21,10 @@
   0x40000000 and branches there, so the firmware volume starts at that address:
 
     0x40000000  FD_BASE, from Resources/Configs/tb375fc.toml [uefi_fd].base
-    0x40400000  end of the 4 MiB FD == PcdCPUCoresStackBase
-    0x40400000  UEFI stack, 0x40000
-    0x40440000  DXE heap, up to the LK DTB reservation at 0x47c80000
+    0x40000150  FD_SIZE 8 MiB, so the firmware volume ends at 0x40800000
+    0x40800150  payload FAT volume (Plan B), 62 MiB, reserved
+    0x44601000  UEFI stack, 0x40000 (PcdCPUCoresStackBase)
+    0x44641000  DXE heap, up to the LK DTB reservation at 0x47c80000
 
   E1 proves the window is free: inside "40000000-4807ffff : System RAM" the
   only reserved runs start at 0x47c80000.
@@ -43,6 +44,18 @@
 #define TB375FC_FD_BASE            0x40000000ULL
 #define TB375FC_FD_AREA_END        0x47C00000ULL
 #define TB375FC_STACK_SIZE         0x00040000ULL
+//
+// Plan B: the payload FAT volume rides behind the firmware volume inside the
+// boot image kernel stream (ci/make-bootimg-fd-payload.sh), so LK puts it at
+// FD_BASE + sizeof(BootShim) + FD_SIZE = 0x40000000 + 0x150 + 0x00800000.
+// 62 MiB from there ends at 0x44600150; the UEFI stack moves above it
+// (PcdCPUCoresStackBase in tb375fc.dsc) so neither the stack nor the heap can
+// overwrite the volume before UniXNU reads unixnu.toml.
+//
+#define TB375FC_PAYLOAD_BASE       0x40800150ULL
+#define TB375FC_PAYLOAD_RESERVED   0x40800000ULL
+#define TB375FC_PAYLOAD_SIZE       0x03E00000ULL
+#define TB375FC_PAYLOAD_END        0x44601000ULL
 
 STATIC
 EFI_MEMORY_REGION_DESCRIPTOR
@@ -66,8 +79,9 @@ gMemoryDescriptor[] = {
   // sort step needs. Their real extent is FD_BASE .. 0x47c00000, whatever the
   // configured FD size is.
   {"UEFI FD",            0x40000000, 0x00800000, AddMem, SYS_MEM, SYS_MEM_CAP, BsCode, WRITE_BACK},    // FD_BASE / FD_SIZE
-  {"UEFI Stack",         0x40800000, 0x00040000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK},    // FD end
-  {"DXE Heap",           0x40840000, 0x073C0000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK},    // FD end + stack .. 0x47c00000
+  {"Payload",            0x40800000, 0x03E01000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_BACK},    // payload FAT volume, 0x40800150..0x44600150
+  {"UEFI Stack",         0x44601000, 0x00040000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK},    // PcdCPUCoresStackBase
+  {"DXE Heap",           0x44641000, 0x035BF000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK},    // stack end .. 0x47c00000
   {"DDR Kernel Tail",    0x47C00000, 0x00080000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN}, // 0x47c00000-0x47c7ffff
   // LK DTB + tags. E3: dtb_addr 0x47c80000, dt payload 411812 bytes.
   // E1: "47c80000-47d15fff : reserved". The entry spans the whole 4 MiB LK
@@ -249,9 +263,10 @@ GetMemoryMap (
   OUT EFI_MEMORY_REGION_DESCRIPTOR **MemoryDescriptor,
   OUT UINT8                         *MemoryDescriptorCount)
 {
-  EFI_PHYSICAL_ADDRESS FdBase   = FixedPcdGet64 (PcdFdBaseAddress);
-  UINT64               FdEnd    = FdBase + FixedPcdGet32 (PcdFdSize);
-  UINT64               HeapBase = FdEnd + TB375FC_STACK_SIZE;
+  EFI_PHYSICAL_ADDRESS FdBase    = FixedPcdGet64 (PcdFdBaseAddress);
+  UINT64               FdEnd     = FdBase + FixedPcdGet32 (PcdFdSize);
+  UINT64               StackBase = FixedPcdGet64 (PcdCPUCoresStackBase);
+  UINT64               HeapBase  = StackBase + TB375FC_STACK_SIZE;
 
   //
   // The FD window comes from Resources/Configs/tb375fc.toml ([uefi_fd]); it
@@ -260,7 +275,12 @@ GetMemoryMap (
   //
   ASSERT (FdBase == TB375FC_FD_BASE);
   ASSERT (FdEnd > FdBase);
-  ASSERT (FdEnd == FixedPcdGet64 (PcdCPUCoresStackBase));
+  //
+  // Plan B: the stack no longer sits on the FD end, it sits above the payload
+  // volume that the boot image carries behind the FD.
+  //
+  ASSERT (FdEnd <= TB375FC_PAYLOAD_RESERVED);
+  ASSERT (StackBase == TB375FC_PAYLOAD_END);
   ASSERT (HeapBase < TB375FC_FD_AREA_END);
 
   for (UINTN Index = 0; Index < ARRAY_SIZE (gMemoryDescriptor); Index++) {
@@ -270,7 +290,7 @@ GetMemoryMap (
       Region->Address = FdBase;
       Region->Length  = FixedPcdGet32 (PcdFdSize);
     } else if (AsciiStrCmp (Region->Name, "UEFI Stack") == 0) {
-      Region->Address = FdEnd;
+      Region->Address = StackBase;
     } else if (AsciiStrCmp (Region->Name, "DXE Heap") == 0) {
       Region->Address = HeapBase;
       Region->Length  = TB375FC_FD_AREA_END - HeapBase;

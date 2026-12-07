@@ -115,15 +115,15 @@
   gArmTokenSpaceGuid.PcdSystemMemoryBase|0x40000000
 
   #
-  # UEFI stack: directly above the FD, which itself starts at the kernel_addr
-  # LK reads from the stock vendor_boot header (0x40000000) - the address the
-  # gzip kernel field (our FD) is decompressed to.
-  #
-  # 0x40800000 == 0x40000000 + [uefi_fd].size (0x00800000). MemoryMapLib.c
-  # asserts exactly this relation, so the FD size, this PCD and
+  # UEFI stack: above the payload FAT volume that Plan B packs behind the FD
+  # inside the boot image kernel stream. LK decompresses that stream to
+  # 0x40000000, so the payload starts at 0x40000000 + sizeof(BootShim) 0x150 +
+  # [uefi_fd].size 0x00800000 = 0x40800150 and its 62 MiB end at 0x44600150.
+  # MemoryMapLib.c reserves exactly that window and asserts this PCD is its
+  # 4 KiB-aligned end, so the payload size, this PCD and
   # Resources/Configs/tb375fc.toml must always change together.
   #
-  gArmPlatformTokenSpaceGuid.PcdCPUCoresStackBase|0x40800000
+  gArmPlatformTokenSpaceGuid.PcdCPUCoresStackBase|0x44601000
   gArmPlatformTokenSpaceGuid.PcdCPUCorePrimaryStackSize|0x40000
 
   #
