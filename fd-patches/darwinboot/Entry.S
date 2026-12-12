@@ -93,6 +93,23 @@ DarwinEnterStart:
   adr x17, 6f
   b HakiosMark
 6:
+  // HakiOS (2026-12-13): a blue band one eighth down the frame, painted with the
+  // MMU off and the caches off, immediately before the branch: if it is on the
+  // panel, `br x1` below was reached and the fault is inside the kernel entry,
+  // not in this function's tail. The kernel's ramoops ring turned out to be
+  // zero on every boot, so this is the only progress channel left here.
+  cbz x12, 60f
+  lsr x9, x13, #4
+  bic x9, x9, #7
+  mov w10, #0x0000
+  movk w10, #0xFFFF, lsl #16      // 0xFFFF0000: BGRA blue
+  add x11, x12, x13, lsr #3
+61:
+  stp w10, w10, [x11], #8
+  subs x9, x9, #8
+  b.hi 61b
+  dsb sy
+60:
   ic iallu                  // HakiOS: no stale instruction-cache line can survive into the kernel
   dsb sy
   isb
