@@ -29,6 +29,7 @@
 **/
 
 #include <Uefi.h>
+#include <Guid/EventGroup.h>
 #include <Library/BaseLib.h>
 #include <Library/BaseMemoryLib.h>
 #include <Library/DebugLib.h>
@@ -40,6 +41,24 @@
 #define TB375FC_RAMDISK_BASE   0x40800150ULL   /* FD_BASE + sizeof(BootShim) + FD_SIZE, Plan B */
 #define TB375FC_BLOCK_SIZE     512U
 #define TB375FC_LABEL          "TB375FC"
+
+//
+// Bring-up beacon. This board has no reachable UART while the firmware runs
+// (the user's "serial" is the USB gadget that only exists in Linux), and the
+// UniXNU menu owns the panel, so a hang after the menu is drawn leaves no
+// trace at all. Paint a band the moment ExitBootServices is signalled: that
+// is the last instant the firmware still runs, and it tells the two failure
+// modes apart - band visible means the hang is past the hand-off (DarwinBoot
+// or XNU), band absent means the firmware itself stopped before jumping.
+//
+// 0xFD619000 is the "Display Reserved" region in MemoryMapLib.c (frame 1, the
+// frame the panel actually scans), 2944 x 1840 x 32 bpp.
+//
+#define TB375FC_FB_BASE        0xFD619000ULL
+#define TB375FC_FB_WIDTH       2944U
+#define TB375FC_BEACON_ROWS    64U
+#define TB375FC_BEACON_COLOR   0xFFFF00FFU      /* magenta, BGRA */
+
 
 STATIC EFI_BLOCK_IO_MEDIA  mMedia;
 STATIC UINT8               mRawDevicePath[sizeof (VENDOR_DEVICE_PATH) + sizeof (EFI_DEVICE_PATH_PROTOCOL)];
@@ -282,6 +301,35 @@ RamDiskFlushBlocks (
 }
 
 /**
+  Paint the bring-up band on the scanned framebuffer when ExitBootServices is
+  signalled.
+
+  The callback runs before the boot services are torn down, so gBS->Stall is
+  legal here. The band is the only evidence this board can produce after the
+  menu has taken the panel.
+**/
+STATIC
+VOID
+EFIAPI
+Tb375fcExitBootBeacon (
+  IN EFI_EVENT  Event,
+  IN VOID       *Context
+  )
+{
+  volatile UINT32  *Pixel;
+  UINTN            Count;
+  UINTN            Index;
+
+  Pixel = (volatile UINT32 *)(UINTN)TB375FC_FB_BASE;
+  Count = (UINTN)TB375FC_FB_WIDTH * TB375FC_BEACON_ROWS;
+  for (Index = 0; Index < Count; Index++) {
+    Pixel[Index] = TB375FC_BEACON_COLOR;
+  }
+
+  gBS->Stall (300000);
+}
+
+/**
   Locate the payload FAT volume and publish it.
 
   @param[in] ImageHandle  Standard entry parameter.
@@ -297,7 +345,9 @@ Tb375fcRamDiskEntry (
   IN EFI_SYSTEM_TABLE  *SystemTable
   )
 {
-  UINT64  Size;
+  EFI_STATUS  Status;
+  EFI_EVENT   Beacon;
+  UINT64      Size;
 
   /*
     The payload only ever appears in the window the board config and the vendor
@@ -306,6 +356,21 @@ Tb375fcRamDiskEntry (
     memory map, so it is gone: if the volume is not here, the bootloader did not
     load the boot ramdisk and the image header has to change instead.
   */
+
+  //
+  // Register the bring-up beacon first: it must survive whatever the payload
+  // does later, and it works even when the volume is missing.
+  //
+  Status = gBS->CreateEventEx (
+                  EVT_NOTIFY_SIGNAL,
+                  TPL_NOTIFY,
+                  Tb375fcExitBootBeacon,
+                  NULL,
+                  &gEfiEventExitBootServicesGuid,
+                  &Beacon
+                  );
+  DEBUG ((DEBUG_ERROR, "TB375FC: exit-boot beacon -> %r\n", Status));
+
   if (!IsPayloadFat ((UINTN)TB375FC_RAMDISK_BASE, &Size)) {
     DEBUG ((DEBUG_ERROR, "TB375FC: no payload FAT volume at 0x%lx\n", TB375FC_RAMDISK_BASE));
     return EFI_NOT_FOUND;
