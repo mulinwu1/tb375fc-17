@@ -29,7 +29,6 @@
 **/
 
 #include <Uefi.h>
-#include <Guid/EventGroup.h>
 #include <Library/BaseLib.h>
 #include <Library/BaseMemoryLib.h>
 #include <Library/DebugLib.h>
@@ -37,6 +36,16 @@
 #include <Library/UefiBootServicesTableLib.h>
 #include <Protocol/BlockIo.h>
 #include <Protocol/DevicePath.h>
+
+//
+// gEfiEventExitBootServicesGuid (27ABF055-B1B8-4C26-8048-748F37BAA2BD).
+// Declared in MdePkg/Include/Guid/EventGroup.h, but the definition lives in a
+// library this module does not link against (lld-link: undefined symbol), so
+// the value is repeated here.
+//
+STATIC CONST EFI_GUID  mExitBootServicesGuid = {
+  0x27ABF055, 0xB1B8, 0x4C26, { 0x80, 0x48, 0x74, 0x8F, 0x37, 0xBA, 0xA2, 0xBD }
+};
 
 #define TB375FC_RAMDISK_BASE   0x40800150ULL   /* FD_BASE + sizeof(BootShim) + FD_SIZE, Plan B */
 #define TB375FC_BLOCK_SIZE     512U
@@ -366,7 +375,7 @@ Tb375fcRamDiskEntry (
                   TPL_NOTIFY,
                   Tb375fcExitBootBeacon,
                   NULL,
-                  &gEfiEventExitBootServicesGuid,
+                  &mExitBootServicesGuid,
                   &Beacon
                   );
   DEBUG ((DEBUG_ERROR, "TB375FC: exit-boot beacon -> %r\n", Status));
