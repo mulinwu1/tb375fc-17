@@ -4,11 +4,10 @@
   INF MdeModulePkg/Core/RuntimeDxe/RuntimeDxe.inf
   INF MdeModulePkg/Universal/SecurityStubDxe/SecurityStubDxe.inf
   INF MdeModulePkg/Universal/WatchdogTimerDxe/WatchdogTimer.inf
-  # 2026-12-12 (Plan B): CapsuleRuntimeDxe is out of the build. Its ExitBootServices
-  # callback prints "Lock Capsule Interface" and then faults (the AArch64 dump's
-  # Module: line names 42857F0A-13F2-4B21-8A23-53D3F714B840 = CapsuleRuntimeDxe),
-  # so ExitBootServices never returns and DarwinEnter never runs.
-  # INF MdeModulePkg/Universal/CapsuleRuntimeDxe/CapsuleRuntimeDxe.inf
+  # 2026-12-12: kept. Removing it makes DxeCore assert ("Capsule Arch Protocol not
+  # present!" DxeMain.c(993)); its ExitBootServices line "Lock Capsule Interface"
+  # is the normal notification path (UniXNU-tb710fu docs/KERNEL_BOOT.md).
+  INF MdeModulePkg/Universal/CapsuleRuntimeDxe/CapsuleRuntimeDxe.inf
   INF MdeModulePkg/Universal/ReportStatusCodeRouter/RuntimeDxe/ReportStatusCodeRouterRuntimeDxe.inf
   INF MdeModulePkg/Universal/StatusCodeHandler/RuntimeDxe/StatusCodeHandlerRuntimeDxe.inf
   INF MdeModulePkg/Universal/Variable/RuntimeDxe/VariableRuntimeDxe.inf
