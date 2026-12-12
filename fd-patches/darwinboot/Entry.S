@@ -83,8 +83,7 @@ DarwinEnterStart:
   // HakiOS (2026-12-13): blue band one eighth down the frame, still with the MMU
   // on: the cache maintenance and the K0a marker are behind us.
   cbz x12, 51f
-  lsr x9, x13, #4
-  bic x9, x9, #7
+  mov x9, #0x80000                // 512 KiB: a clearly visible band (~43 rows)
   mov w10, #0x0000
   movk w10, #0xFFFF, lsl #16      // 0xFFFF0000: BGRA blue
   add x11, x12, x13, lsr #3
@@ -111,8 +110,7 @@ DarwinEnterStart:
   // the caches off, immediately before the branch: if it is there, `br x1` was
   // reached and the fault is inside the kernel entry.
   cbz x12, 60f
-  lsr x9, x13, #4
-  bic x9, x9, #7
+  mov x9, #0x80000                // 512 KiB: a clearly visible band (~43 rows)
   mov w10, #0x00FF
   movk w10, #0xFF00, lsl #16      // 0xFF0000FF: BGRA red
   add x11, x12, x13, lsr #2
