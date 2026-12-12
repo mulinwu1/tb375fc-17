@@ -135,7 +135,7 @@ panic_screen = true
 # start (package/UniXNUPkg/Library/UniXNULib/Main.c, UniXNUDumpKernelLog). 0 never resets.
 kernel_args = ["-v", "serial=3", "debug=0x149", "use_contiguous_hint=0", "cpus=1",
                "hakios-prz=0x480f0000", "hakios-prz-size=0x80000", "hakios-panic-reset=15",
-               "wfi=0", "hakios-stall=45", "hakios-stop-after=150"]
+               "hakios-wdt=0", "wfi=0", "hakios-stall=45", "hakios-stop-after=150"]
 
 [payload.adt]
 # A software identity seed for this board, not an Apple chip ID (tb365fc uses 0x365FC).
