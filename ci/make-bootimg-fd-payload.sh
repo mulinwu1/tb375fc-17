@@ -40,11 +40,11 @@ STREAM_SIZE=$((SHIM_SIZE + FD_SIZE + PAYLOAD_SIZE))   # 0x4600150
 PARTITION_SIZE=$((64 * 1024 * 1024))                  # boot_a, dd of /dev/block/by-name/boot_a
 
 FD="$MU/Build/tb375fcPkg/DEBUG_CLANGPDB/FV/SILICIUM_UEFI.fd"
-PAYLOAD=$(find out -type f -name payload.img -print -quit)
+PAYLOAD=$(find out -type f -name payload.img -print -quit 2>/dev/null || true)
 DTB="${RUNNER_TEMP:?}/tb375fc-board.dtb"
 echo "== boot images found:"
-find out -type f -path '*/boot/boot.img' -print || true
-BOOT_IMG=$(find out -type f -path '*/boot/boot.img' -print -quit)
+find out -type f -path '*/boot/boot.img' -print 2>/dev/null || true
+BOOT_IMG=$(find out -type f -path '*/boot/boot.img' -print -quit 2>/dev/null || true)
 if [ -z "$BOOT_IMG" ]; then
   BOOT_IMG="out/tb375fc/boot/boot.img"
 fi
@@ -72,7 +72,7 @@ if [ "$payload_bytes" -ne "$PAYLOAD_SIZE" ]; then
   echo "payload.img is $payload_bytes bytes, [payload] size_mib in board.toml says $PAYLOAD_SIZE"
   exit 1
 fi
-echo "== inputs: FD $fd_bytes B, payload $payload_bytes B, dtb $(wc -c < "$DTB" | tr -d ' ') B"
+echo "== inputs: FD $fd_bytes B, payload $payload_bytes B ($PAYLOAD), dtb $(wc -c < "$DTB" | tr -d ' ') B"
 
 # ---- BootShim -------------------------------------------------------------
 SCRATCH=$(mktemp -d "${TMPDIR:-/tmp}/tb375fc-planb.XXXXXX")
