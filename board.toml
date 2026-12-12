@@ -143,7 +143,15 @@ unique_chip_id = "required"
 # 0xfc16f000, the loader marker 0x4b000000) stays outside the window, as before. v19 ran with 256 MiB and starved (313 jetsam
 # exits); v20 (368 MiB) was not run. The low DRAM (~1.9 GiB of free runs below 4 GiB) is not used yet: that needs UniXNU's
 # excluded-range window (DarwinBoot a2cfbe4 + the xnu-12377 window-memory-excluded-ranges.patch, not ported to xnu-10063).
-owned_memory_size = "0x130000000"
+#
+# 2026-12-12 (Plan B bring-up): the 4.75 GiB window fails on this firmware with
+# EFI_OUT_OF_RESOURCES (measured on the panel: bands 0..4 present, status 09).
+# The FD device tree describes all 8 GiB, but this platform's MemoryMapLib.c -
+# EDK2's own map - stops below 4 GiB, so DarwinBoot cannot AllocatePages in the
+# high bank. Back to v19's 256 MiB, which fits the low runs and is known to
+# reach userspace; adding the high bank to MemoryMapLib.c is the follow-up that
+# gives the 4.75 GiB window back.
+owned_memory_size = "0x10000000"
 psci_method = "smc"
 # v18: the Data seed (16 GiB logical, DBRDISK1 packed, 1 MiB) goes as PackedRAMDisk; persistent_data keeps the ADT free of
 # ephemeral-storage (billyham07 board.toml: datamigrator then skips migrations). The root: the OS volume of the SHNGROOT OS window.
