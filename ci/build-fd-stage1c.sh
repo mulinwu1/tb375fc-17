@@ -22,6 +22,7 @@ git -C "$EDK2" submodule update --init --depth 1 BaseTools/Source/C/BrotliCompre
 cp -a "$DEVICE/uefi-tb375fc/Platforms/." "$MU/Platforms/"
 cp -a "$DEVICE/uefi-tb375fc/Silicon/." "$MU/Silicon/"
 cp -a "$DEVICE/uefi-tb375fc/Resources/." "$MU/Resources/"
+dtc -I dts -O dtb -i "$DEVICE/soc/mt6897/dts" -o "$MU/Resources/DTBs/tb375fc.dtb" "$MU/Resources/DTBs/dts/tb375fc.dts"
 
 S="$OTTI/tools/windows-stage/stage1c-out/fd/sources"
 P="$MU/Platforms/Lenovo/tb375fcPkg"
