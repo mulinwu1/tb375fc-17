@@ -39,14 +39,14 @@ ui = [
     'UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.inf',
     'DarwinBootPkg/Driver/DarwinBoot.inf',
 ]
-m = re.search(r'\[Components\](.*?)(?=\n\[|\Z)', d, re.S)
-body = m.group(1)
+m = re.search(r'\[Components\]\s*\n', d)
 added = []
+lines = ''
 for inf in ui:
-    if inf not in body:
-        body += f'\n  {inf}'
+    if inf not in d:
+        lines += f'  {inf}\n'
         added.append(inf)
-d = d[:m.start(1)] + body + d[m.end(1):]
+d = d[:m.end()] + lines + d[m.end():]
 if 'RamoopsSerialPortLib' not in d:
     d += ('\n[LibraryClasses]\n'
           '  SerialPortLib|tb375fcPkg/Library/RamoopsSerialPortLib/RamoopsSerialPortLib.inf\n'
