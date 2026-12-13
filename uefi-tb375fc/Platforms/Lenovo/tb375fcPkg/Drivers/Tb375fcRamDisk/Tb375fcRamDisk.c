@@ -11,19 +11,15 @@
 
   What is published
   -----------------
-  Plan B: the payload FAT volume is packed into the boot image kernel stream
-  behind the firmware volume (ci/make-bootimg-fd-payload.sh), so LK - which
-  decompresses that stream to 0x40000000 and never loads the boot ramdisk on
-  this board - puts it at a fixed address:
+  Plan A: mtkloader unpacks the payload FAT volume from the UEPL container
+  into the LK ramdisk window at a fixed address, and points /chosen at it:
 
-      0x40000000  BootShim (0x150 bytes)
-      0x40000150  firmware volume, 8 MiB
-      0x40800150  payload FAT volume, 62 MiB   <- this driver
+      0x40000000  firmware volume, 8 MiB (the loader relocates itself here)
+      0x66F00000  payload FAT volume, 62 MiB   <- this driver
 
-  The volume is therefore not searched for: the address is a build product of
-  the shim size, the FD size and the payload size, and the packer refuses to
-  run if the shim is not the expected length. MemoryMapLib.c reserves the same
-  window so neither the UEFI stack nor the DXE heap can overwrite it.
+  The volume is therefore not searched for: the address is LK's ramdisk
+  window, and MemoryMapLib.c reserves 0x66F00000-0x6AEFFFFF ("Boot Ramdisk")
+  so neither the UEFI stack nor the DXE heap can overwrite it.
 
   SPDX-License-Identifier: BSD-2-Clause-Patent
 **/
@@ -47,7 +43,7 @@ STATIC CONST EFI_GUID  mExitBootServicesGuid = {
   0x27ABF055, 0xB1B8, 0x4C26, { 0x80, 0x48, 0x74, 0x8F, 0x37, 0xBA, 0xA2, 0xBD }
 };
 
-#define TB375FC_RAMDISK_BASE   0x40800150ULL   /* FD_BASE + sizeof(BootShim) + FD_SIZE, Plan B */
+#define TB375FC_RAMDISK_BASE   0x66F00000ULL   /* LK ramdisk window: the UEPL payload destination */
 #define TB375FC_BLOCK_SIZE     512U
 #define TB375FC_LABEL          "TB375FC"
 
