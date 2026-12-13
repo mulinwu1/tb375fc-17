@@ -46,9 +46,9 @@ W="$RUNNER_TEMP/v21work"
 rm -rf "$W"; mkdir -p "$W"
 ln -s "$MU" "$W/Mu-Silicium"
 ln -s "$PWD" "$W/tree"
-git -C "$PWD/drivers/DarwinBoot" checkout 3c75734014cdab0acd9541e88057b7606ee7ae08 2>/dev/null || \
-  git -C "$PWD/drivers/DarwinBoot" fetch --depth 1 https://github.com/UniXNU/DarwinBoot.git 3c75734014cdab0acd9541e88057b7606ee7ae08 && \
-  git -C "$PWD/drivers/DarwinBoot" checkout 3c75734014cdab0acd9541e88057b7606ee7ae08
+git -C "$PWD/drivers/DarwinBoot" checkout 3c75734014cdab0acd9541e88057b7606ee7ae08 2>/dev/null || true
+cp "$DEVICE/fd-patches/darwinboot/DarwinBoot.c" "$PWD/drivers/DarwinBoot/DarwinBootPkg/Driver/DarwinBoot.c"
+cp "$DEVICE/fd-patches/darwinboot/Entry.S" "$PWD/drivers/DarwinBoot/DarwinBootPkg/Driver/Entry.S" 2>/dev/null || true
 python3 -I "$DEVICE/fd-patches/v21/edit-v21.py" "$W"
 
 # menu timeout 10 s
