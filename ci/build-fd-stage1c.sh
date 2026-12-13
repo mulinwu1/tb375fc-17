@@ -86,25 +86,8 @@ if '"timeout = -1\\n"' in s:
     print('timeout set to 10')
 PY
 
-brew install iasl nasm >/dev/null 2>&1 || true
-CONF="$RUNNER_TEMP/edk2-conf"
-mkdir -p "$CONF"
-for n in target tools_def build_rule; do
-  [ -f "$CONF/$n.txt" ] || cp "$EDK2/BaseTools/Conf/$n.template" "$CONF/$n.txt"
-done
-export WORKSPACE="$MU"
-export EDK_TOOLS_PATH="$EDK2/BaseTools"
-export CONF_PATH="$CONF"
-export PACKAGES_PATH="$MU:$MU/Platforms/Lenovo:$MU/Silicon/MediaTek:$MU/Silicon/Silicium:$MU/Common/Mu:$MU/Common/Mu_OEM_Sample:$PWD/package:$PWD/drivers/DarwinBoot:$EDK2"
-export PYTHON_COMMAND=python3
-export PYTHONHASHSEED=0
-export PATH="$EDK2/BaseTools/BinWrappers/PosixLike:$EDK2/BaseTools/Source/C/bin:$PATH"
-export CLANG_BIN="$(brew --prefix llvm)/bin"
-
-cd "$MU"
-rm -rf "$MU/Build"
-build -p tb375fcPkg/tb375fc.dsc -a AARCH64 -b DEBUG -t CLANGPDB -n "$(sysctl -n hw.ncpu)" \
-      -D FD_BASE=0x40000000 -D FD_SIZE=0x800000 -D FD_BLOCKS=2048
+cd "$PWD"
+./unixnu build firmware --uefi "$MU" --edk2 "$EDK2" --skip-preflight
 FD="$MU/Build/tb375fcPkg/DEBUG_CLANGPDB/FV/SILICIUM_UEFI.fd"
 ls -l "$FD"
 sha256sum "$FD"
