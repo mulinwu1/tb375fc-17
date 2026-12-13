@@ -26,7 +26,6 @@ dtc -I dts -O dtb -i "$DEVICE/soc/mt6897/dts" -o "$MU/Resources/DTBs/tb375fc.dtb
 
 S="$OTTI/tools/windows-stage/stage1c-out/fd/sources"
 P="$MU/Platforms/Lenovo/tb375fcPkg"
-cp "$S/tb375fc.dsc" "$P/tb375fc.dsc"
 cp "$S/MemoryMapLib.c" "$P/Library/MemoryMapLib/MemoryMapLib.c"
 cp "$S/PlatformSec.c" "$MU/Silicon/MediaTek/MT6897Pkg/Library/PlatformSecLib/PlatformSec.c"
 cp -r "$S/RamoopsSerialPortLib" "$P/Library/"
@@ -34,13 +33,27 @@ python3 - "$P/tb375fc.dsc" <<'PY'
 import re, sys
 dsc = sys.argv[1]
 d = open(dsc).read()
-inf = 'tb375fcPkg/Drivers/Tb375fcRamDisk/Tb375fcRamDisk.inf'
-if inf not in d:
-    m = re.search(r'\[Components\](.*?)(?=\n\[|\Z)', d, re.S)
-    body = m.group(1) + f'\n  {inf}'
-    d = d[:m.start(1)] + body + d[m.end(1):]
-    open(dsc, 'w').write(d)
-    print('DSC added:', inf)
+ui = [
+    'UniXNUPkg/Application/UniXNU/UniXNU.inf',
+    'UniXNUPkg/Driver/UniXNUDxe/UniXNUDxe.inf',
+    'UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.inf',
+    'DarwinBootPkg/Driver/DarwinBoot.inf',
+]
+m = re.search(r'\[Components\](.*?)(?=\n\[|\Z)', d, re.S)
+body = m.group(1)
+added = []
+for inf in ui:
+    if inf not in body:
+        body += f'\n  {inf}'
+        added.append(inf)
+d = d[:m.start(1)] + body + d[m.end(1):]
+if 'RamoopsSerialPortLib' not in d:
+    d += ('\n[LibraryClasses]\n'
+          '  SerialPortLib|tb375fcPkg/Library/RamoopsSerialPortLib/RamoopsSerialPortLib.inf\n'
+          '\n[LibraryClasses.common.SEC]\n'
+          '  SerialPortLib|tb375fcPkg/Library/RamoopsSerialPortLib/RamoopsSerialPortLibSec.inf\n')
+open(dsc, 'w').write(d)
+print('merged UI components:', added)
 PY
 python3 - "$MU/Silicon/MediaTek/MT6897Pkg/Library/PlatformSecLib/PlatformSecLib.inf" <<'PY'
 import sys
