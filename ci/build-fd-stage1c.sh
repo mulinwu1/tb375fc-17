@@ -30,13 +30,26 @@ cp "$S/tb375fc.dsc" "$P/tb375fc.dsc"
 cp "$S/MemoryMapLib.c" "$P/Library/MemoryMapLib/MemoryMapLib.c"
 cp "$S/PlatformSec.c" "$MU/Silicon/MediaTek/MT6897Pkg/Library/PlatformSecLib/PlatformSec.c"
 cp -r "$S/RamoopsSerialPortLib" "$P/Library/"
+python3 - "$MU/Silicon/MediaTek/MT6897Pkg/Library/PlatformSecLib/PlatformSecLib.inf" <<'PY'
+import sys
+p = sys.argv[1]
+s = open(p).read()
+old = '  IoLib\n  MemoryMapHelperLib\n'
+new = '  IoLib\n  MemoryMapHelperLib\n  SerialPortLib\n'
+if old in s and 'SerialPortLib' not in s:
+    open(p, 'w').write(s.replace(old, new, 1))
+    print('PlatformSecLib.inf: SerialPortLib added')
+PY
 
 # v21 memory-map / DarwinBoot edits
 W="$RUNNER_TEMP/v21work"
 rm -rf "$W"; mkdir -p "$W"
 ln -s "$MU" "$W/Mu-Silicium"
 ln -s "$PWD" "$W/tree"
-python3 -I "$DEVICE/fd-patches/v21/edit-v21.py" "$W" || echo "edit-v21.py did not apply (continuing)"
+git -C "$PWD/drivers/DarwinBoot" checkout 3c75734014cdab0acd9541e88057b7606ee7ae08 2>/dev/null || \
+  git -C "$PWD/drivers/DarwinBoot" fetch --depth 1 https://github.com/UniXNU/DarwinBoot.git 3c75734014cdab0acd9541e88057b7606ee7ae08 && \
+  git -C "$PWD/drivers/DarwinBoot" checkout 3c75734014cdab0acd9541e88057b7606ee7ae08
+python3 -I "$DEVICE/fd-patches/v21/edit-v21.py" "$W"
 
 # menu timeout 10 s
 python3 - "$PWD/package/UniXNUPkg/Library/UniXNULib/Config.c" <<'PY' || true
