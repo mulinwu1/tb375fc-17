@@ -39,7 +39,7 @@ patch_series = ["arch:patches/xnu/series", "soc:patches/xnu/series", "os:patches
 # the board's UFS driver (package/Mt6897Ufs, the ShengUfs port) into the CONFIG_XNU_NATIVE_UFS archive slot, last.
 archives = ["build-corecrypto-14.py", "build-corecrypto-14.py --namespace", "component:ArmDTPlatform", "component:ArmCpu",
             "component:SoftwareAES", "build-software-aes-bindings.py", "build-mockfs-fixture.py", "build-libpthread-kernel.py",
-            "component:RamBlock", "component:AppleKeyStoreState", "build-tb375fc-legacy-display.py"]
+            "component:RamBlock", "build-mt6897-ufs.py", "component:AppleKeyStoreState", "build-tb375fc-legacy-display.py"]
 # v19: as UniXNU-sirius ac0c900 [kernel] archives: "component:AppleKeyStoreState" (a -Werror build of the keystore service; the framework
 # needs an archive entry for every selected component; not linked) and the late display archive build/native-legacy-display/
 # libNativeLegacyDisplay.late.a (scripts/build-tb375fc-legacy-display.py), which build-xnu-4k-baseline.sh force-loads for
@@ -59,7 +59,6 @@ include_dirs = ["soc:dts"]
 config = "tb375fc"
 dsc = "Platforms/Lenovo/tb375fcPkg/tb375fc.dsc"
 fd = "Build/tb375fcPkg/{target}_CLANGPDB/FV/SILICIUM_UEFI.fd"
-packages = ["{uefi}", "{uefi}/Platforms/Lenovo", "{uefi}/Silicon/Silicium", "{uefi}/Silicon/MediaTek", "{uefi}/Common/Mu", "{uefi}/Common/Mu_OEM_Sample", "{tree}/package", "{tree}/drivers/DarwinBoot", "{edk2}"]
 
 [firmware.defines]
 DEVICE_MODEL = "TB375FC"
@@ -68,19 +67,12 @@ DEVICE_MODEL = "TB375FC"
 volume = "TB375FC"
 # Measured in stage 2: the files take < 40 MiB; 64 MiB leaves room and is the size that still fits
 # the LK "Boot Ramdisk" reservation of our UEFI memory map (0x66f00000 + 0x4000000).
-# ci(tb375fc): the boot_a partition is exactly 64 MiB (67,108,864 B, dd of /dev/block/by-name/boot_a),
-# and the image also carries the header + gzip(shim+FD) + DTB, so a 64 MiB payload makes boot.img
-# 67,727,360 B and fastboot refuses it. 62 MiB keeps the payload at 65,630,208 B total.
-size_mib = 62
+size_mib = 64
 # v100: the 963f0e64 plug-in (11.1 MB addon) brings the files to 61.7 MiB (96 % of the volume); the FAT of 7 files needs far less than 2 %.
 fill_ratio = 0.98
 loader = "firmware"
 title = "UniXNU (TB375FC, RAM root)"
 timeout = 5
-# Boards without a UART use Tools -> Advanced Logger, which streams the firmware
-# log ring as QR frames (docs/zh/porting/log-capture.md#qr-logs). The panel
-# console erases itself once it scrolls past the last text row.
-tools = true
 # v27: the trust bundles `unixnu build payload --trust-cache` accepts (the array replaces the profile's). 7416ca4f... = the IPSW bundle
 # (/root/stage2/rootfs-out/ipsw-trust.bundle, every payload up to v26); 670f671b... = gpu-owner-trust.bundle = that bundle's two modules
 # byte for byte + one owner module with the cdhashes of gpu-test 66a6c70d... and libtiny.dylib 6a6adc60... (scripts/build-gpu-test.sh,
@@ -125,17 +117,9 @@ panic_screen = true
 # v18 (R3/R4): rd=md0 is gone; the root is chosen by /chosen/root-matching ([payload.adt] root_match_volume_uuid). The menu
 # script (scripts/v18-menu.sh) adds the per-entry arguments: hakios-ufs=7 hakios-root-unverified=1 data-persist=2,
 # wfi=1 hakios-idle=1 and the hold/stop/stall timings.
-#
-# 2026-12-12 (Plan B bring-up): debug=0x149 (DB_HALT + DB_KPRT + DB_LOG_PI_SCRN).
-# The kernel starts and the CPU-state dump below it recurses
-# ("Recursive exception occurred while dumping the CPU state") and floods the panel, hiding the
-# panic string; that dump is not a panic() call, so the panic screen never draws.
-# hakios-panic-reset=15: if the funnel is reached it holds the screen and then PSCI SYSTEM_RESET, a
-# WARM reset, so DRAM keeps the ramoops ring (0x480f0000) and the firmware prints it on the next
-# start (package/UniXNUPkg/Library/UniXNULib/Main.c, UniXNUDumpKernelLog). 0 never resets.
-kernel_args = ["-v", "serial=3", "debug=0x149", "use_contiguous_hint=0", "cpus=1",
-               "hakios-prz=0x480f0000", "hakios-prz-size=0x80000", "hakios-panic-reset=15",
-               "hakios-wdt=0", "wfi=0", "hakios-stall=45", "hakios-stop-after=150"]
+kernel_args = ["-v", "serial=3", "debug=0x14e", "use_contiguous_hint=0", "cpus=1",
+               "hakios-prz=0x480f0000", "hakios-prz-size=0x80000", "hakios-panic-reset=0",
+               "wfi=0", "hakios-stall=45", "hakios-stop-after=150"]
 
 [payload.adt]
 # A software identity seed for this board, not an Apple chip ID (tb365fc uses 0x365FC).
@@ -151,15 +135,7 @@ unique_chip_id = "required"
 # 0xfc16f000, the loader marker 0x4b000000) stays outside the window, as before. v19 ran with 256 MiB and starved (313 jetsam
 # exits); v20 (368 MiB) was not run. The low DRAM (~1.9 GiB of free runs below 4 GiB) is not used yet: that needs UniXNU's
 # excluded-range window (DarwinBoot a2cfbe4 + the xnu-12377 window-memory-excluded-ranges.patch, not ported to xnu-10063).
-#
-# 2026-12-12 (Plan B bring-up): the 4.75 GiB window fails on this firmware with
-# EFI_OUT_OF_RESOURCES (measured on the panel: bands 0..4 present, status 09).
-# The FD device tree describes all 8 GiB, but this platform's MemoryMapLib.c -
-# EDK2's own map - stops below 4 GiB, so DarwinBoot cannot AllocatePages in the
-# high bank. Back to v19's 256 MiB, which fits the low runs and is known to
-# reach userspace; adding the high bank to MemoryMapLib.c is the follow-up that
-# gives the 4.75 GiB window back.
-owned_memory_size = "0x10000000"
+owned_memory_size = "0x130000000"
 psci_method = "smc"
 # v18: the Data seed (16 GiB logical, DBRDISK1 packed, 1 MiB) goes as PackedRAMDisk; persistent_data keeps the ADT free of
 # ephemeral-storage (billyham07 board.toml: datamigrator then skips migrations). The root: the OS volume of the SHNGROOT OS window.
@@ -200,22 +176,10 @@ unixnu = "../UniXNU"
 [package.defconfig]
 "ipados-17.7.11-21H461" = "tb375fc_defconfig"
 
-# [userdata] removed for the RAM-disk bootstrap CI build (no storage root, no owner-root audit).
-
-[bootimg.image]
-# Plan B: the kernel field is gzip(BootShim + UEFI FD + payload FAT volume), built by
-# ci/make-bootimg-fd-payload.sh, which also writes the image; these values still document
-# what that script passes to mkbootimg.py.
-#
-# 2026-12-07: this LK does not deliver the boot ramdisk (v4 and v2 with ramdisk_addr
-# 0x66f00000 both left the payload FAT volume out of mapped RAM), so the payload now rides
-# behind the FD inside the kernel stream and Tb375fcRamDiskDxe reads it at 0x40800150.
-# The v4 header is kept as the stock one; base/offsets are ignored by header v4 and stay
-# for parity with Resources/Configs/tb375fc.toml.
-base = 0x40000000
-kernel_offset = 0x0
-ramdisk_offset = 0x26f00000
-tags_offset = 0x07c80000
-header_version = 4
-pagesize = 4096
-cmdline = ""
+[userdata]
+# The GPT partition `hakios` on LU2 (4 KiB blocks), created by plan B on 2026-11-30.
+partition = "hakios"
+lun = 2
+first_lba = 18587392
+last_lba = 31170551
+lba_bytes = 4096
