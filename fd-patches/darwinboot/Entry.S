@@ -80,19 +80,6 @@ DarwinEnterStart:
   adr x17, 5f
   b HakiosMark
 5:
-  // HakiOS (2026-12-13): blue band one eighth down the frame, still with the MMU
-  // on: the cache maintenance and the K0a marker are behind us.
-  cbz x12, 51f
-  mov x9, #0x80000                // 512 KiB: a clearly visible band (~43 rows)
-  mov w10, #0x0000
-  movk w10, #0xFFFF, lsl #16      // 0xFFFF0000: BGRA blue
-  add x11, x12, x13, lsr #3
-50:
-  stp w10, w10, [x11], #8
-  subs x9, x9, #8
-  b.hi 50b
-  dsb sy
-51:
   mrs x4, sctlr_el1
   bic x4, x4, #1
   bic x4, x4, #4
@@ -106,20 +93,6 @@ DarwinEnterStart:
   adr x17, 6f
   b HakiosMark
 6:
-  // HakiOS (2026-12-13): red band one quarter down, painted with the MMU off and
-  // the caches off, immediately before the branch: if it is there, `br x1` was
-  // reached and the fault is inside the kernel entry.
-  cbz x12, 60f
-  mov x9, #0x80000                // 512 KiB: a clearly visible band (~43 rows)
-  mov w10, #0x00FF
-  movk w10, #0xFF00, lsl #16      // 0xFF0000FF: BGRA red
-  add x11, x12, x13, lsr #2
-61:
-  stp w10, w10, [x11], #8
-  subs x9, x9, #8
-  b.hi 61b
-  dsb sy
-60:
   ic iallu                  // HakiOS: no stale instruction-cache line can survive into the kernel
   dsb sy
   isb
